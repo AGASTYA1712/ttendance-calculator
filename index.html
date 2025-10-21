@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GITAM Attendance Calculator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #004aad;
+      margin-top: 30px;
+    }
+    .container {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 600px;
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #004aad;
+      color: white;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #003380;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background-color: #004aad;
+      color: white;
+    }
+    .eligible {
+      color: green;
+      font-weight: bold;
+    }
+    .not-eligible {
+      color: red;
+      font-weight: bold;
+    }
+    .overall {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>GITAM Attendance Calculator</h1>
+  <div class="container">
+    <label>Subject Name:</label>
+    <input type="text" id="subject" placeholder="e.g. DBMS">
+
+    <label>Total Classes Conducted:</label>
+    <input type="number" id="total" placeholder="e.g. 40">
+
+    <label>Classes Attended:</label>
+    <input type="number" id="attended" placeholder="e.g. 30">
+
+    <button onclick="addSubject()">Add Subject</button>
+    <button onclick="calculateAttendance()">Calculate Attendance</button>
+
+    <div id="table-container"></div>
+    <div id="overall" class="overall"></div>
+  </div>
+
+  <script>
+    const subjects = [];
+
+    function addSubject() {
+      const name = document.getElementById("subject").value.trim();
+      const total = parseInt(document.getElementById("total").value);
+      const attended = parseInt(document.getElementById("attended").value);
+
+      if (!name || isNaN(total) || isNaN(attended) || total <= 0 || attended < 0) {
+        alert("⚠️ Please enter valid details for all fields!");
+        return;
+      }
+
+      subjects.push({ name, total, attended });
+
+      document.getElementById("subject").value = "";
+      document.getElementById("total").value = "";
+      document.getElementById("attended").value = "";
+
+      alert("✅ Subject added successfully!");
+    }
+
+    function calculateAttendance() {
+      if (subjects.length === 0) {
+        alert("No subjects added yet!");
+        return;
+      }
+
+      let totalAttended = 0, totalPossible = 0;
+      let tableHTML = `
+        <table>
+          <tr>
+            <th>Subject</th>
+            <th>Percentage</th>
+            <th>Status</th>
+            <th>Suggestion</th>
+          </tr>`;
+
+      subjects.forEach(sub => {
+        const percent = (sub.attended / sub.total) * 100;
+        totalAttended += sub.attended;
+        totalPossible += sub.total;
+
+        let status = percent >= 75 ? "Eligible ✅" : "Not Eligible ❌";
+        let className = percent >= 75 ? "eligible" : "not-eligible";
+        let suggestion = "";
+
+        if (percent >= 75) {
+          let canBunk = 0;
+          while (((sub.attended) * 100 / (sub.total + canBunk + 1)) >= 75) canBunk++;
+          suggestion = `You can bunk ${canBunk} more class(es).`;
+        } else {
+          let needed = 0;
+          while (((sub.attended + needed) * 100 / (sub.total + needed)) < 75) needed++;
+          suggestion = `Attend next ${needed} class(es) to reach 75%.`;
+        }
+
+        tableHTML += `
+          <tr>
+            <td>${sub.name}</td>
+            <td>${percent.toFixed(2)}%</td>
+            <td class="${className}">${status}</td>
+            <td>${suggestion}</td>
+          </tr>`;
+      });
+
+      tableHTML += "</table>";
+
+      const overall = (totalAttended * 100) / totalPossible;
+      const overallStatus = overall >= 75 ? "✅ Eligible" : "❌ Not Eligible";
+
+      document.getElementById("table-container").innerHTML = tableHTML;
+      document.getElementById("overall").innerHTML =
+        `Overall Attendance: ${overall.toFixed(2)}% — ${overallStatus}`;
+    }
+  </script>
+</body>
+</html>
